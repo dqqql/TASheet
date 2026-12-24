@@ -33,7 +33,7 @@ export default function SelfAssessment({ career, choices, onChoice, scores, onSc
         <p className="agency-kicker">Quality Assurance</p>
         <h2 className="agency-title">Step 6 · 资质</h2>
         <p className="mt-1 text-sm text-muted">
-          回答职能相关的 3 道选择题，自动计算资质倾向。你也可以手动调整各项数值。
+          每个回答将对应资质的资质保证上限增加3点。您在开始首次任务时，总共拥有9点资质保证。每次任务结束后，资质保证会恢复至当前上限。
         </p>
       </div>
 

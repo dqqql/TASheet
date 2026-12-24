@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import type { Anomaly, Reality, Career, RelationshipEntry, QualityName, RequisitionEntry } from '../types/arc';
 import { QUALITIES, GENERIC_ONBOARDING } from '../types/arc';
 
@@ -97,10 +98,28 @@ function BulletBlock({ color, title, text, children }: { color: string; title: s
 }
 
 function Page({ children }: { children: React.ReactNode }) {
+  const slot = useRef<HTMLDivElement>(null);
+  const page = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const frame = slot.current!;
+    const content = page.current!;
+    // Fit the original A4 layout, including long answers, without reflowing its columns.
+    const fit = () => {
+      const scale = Math.min(frame.clientWidth / content.offsetWidth, frame.clientHeight / content.offsetHeight);
+      content.style.transform = `translateX(-50%) scale(${scale})`;
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(frame);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="print-page" style={{ margin: '0 auto 24px', boxShadow: '0 4px 24px rgba(0,0,0,0.12)', fontSize: 12 }}>
-      {children}
-    </section>
+    <div className="print-slot" ref={slot}>
+      <section className="print-page" ref={page}>{children}</section>
+    </div>
   );
 }
 
@@ -125,7 +144,7 @@ function Page1({ form, anomaly, reality, career }: {
             {[
               { label: '嘉奖', value: form.commendations },
               { label: '申诫', value: form.reprimands },
-              { label: '额外过载', value: form.extraOverload },
+              { label: '额外倦怠', value: form.extraOverload },
             ].map((x) => (
               <div key={x.label} style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 12 }}>
                 <div style={{ fontWeight: 900, fontSize: 16, color: navy, minWidth: 64 }}>{x.label}</div>
@@ -138,20 +157,20 @@ function Page1({ form, anomaly, reality, career }: {
 
           {reality && (
             <>
-              <BulletBlock color={yellow} title="现实触发器" text={reality.triggerName + ' — ' + reality.triggerEffect.slice(0, 80) + '……'} />
-              <BulletBlock color={yellow} title="过载解除" text={reality.overloadReleaseName + ' — ' + reality.overloadReleaseEffect} />
+              <BulletBlock color={yellow} title="现实触发器" text={reality.triggerName + ' — ' + reality.triggerEffect} />
+              <BulletBlock color={yellow} title="倦怠释放" text={reality.overloadReleaseName + ' — ' + reality.overloadReleaseEffect} />
             </>
           )}
 
           {career && (
             <>
               <BulletBlock color={red} title="首要指令" text={`"${career.primeDirective}" — ${career.primeDirectiveEffect}`} />
-              <BulletBlock color={red} title="许可行为" text="当你完成以下任一事项时，获得1点嘉奖：">
+              <BulletBlock color={red} title="许可行为" text="每当您做出以下行为，获得1点嘉奖：">
                 <div style={{ marginTop: 8, fontSize: 15, color: red, lineHeight: 2 }}>
                   {career.authorizedActions.map((a, i) => <div key={i}>▷ {a}</div>)}
                 </div>
                 <div style={{ marginTop: 8, fontSize: 11, fontWeight: 700, color: navy }}>
-                  如果你在单次任务中完成全部 3 项，将获得 3 点额外嘉奖。
+                  如果您在1次任务中，每项许可行为都至少完成了1次，那么在任务评优颁发后，您将额外获得3点嘉奖。
                 </div>
               </BulletBlock>
             </>
@@ -356,7 +375,7 @@ function Page3({ reality, relationships }: { reality: Reality | null; relationsh
   );
 }
 
-/* ── Page 4: Questionnaire + Career Credentials ── */
+/* ── Page 5: Questionnaire ── */
 
 function QuestionItem({
   index,
@@ -389,7 +408,7 @@ function QuestionItem({
   );
 }
 
-function Page4({ form, reality }: { form: Props; reality: Reality | null; career: Career | null }) {
+function QuestionnairePage({ form, reality }: { form: Props; reality: Reality | null }) {
   const questions = GENERIC_ONBOARDING;
   const answers = form.genericOnboardingAnswers || [];
   const realityQuestions = reality
@@ -438,9 +457,9 @@ function Page4({ form, reality }: { form: Props; reality: Reality | null; career
   );
 }
 
-/* ── Page 5: Requisitions ── */
+/* ── Page 4: Requisitions ── */
 
-function Page5({ career, requisitions }: { career: Career | null; requisitions: RequisitionEntry[] }) {
+function RequisitionPage({ career, requisitions }: { career: Career | null; requisitions: RequisitionEntry[] }) {
   const items = requisitions.length > 0 ? requisitions : (
     career ? [{ name: career.initialRequisition, effect: career.requisitionEffect, code: '' }] : []
   );
@@ -449,7 +468,7 @@ function Page5({ career, requisitions }: { career: Career | null; requisitions: 
     <Page>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28 }}>
         <h1 style={{ fontSize: 30, fontWeight: 900, color: navy, margin: 0, lineHeight: 1.2 }}>
-          申领物<br />与福利
+          申购物资<br />与福利
         </h1>
         <div style={{ width: 260 }}>
           <TriLogo letter="C" color={red} label={career ? `职能 · ${career.nameZh}` : '职能'} />
@@ -488,12 +507,18 @@ function Page5({ career, requisitions }: { career: Career | null; requisitions: 
 
 export default function CharacterPreview(props: Props) {
   return (
-    <div className="print-preview" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '24px 0' }}>
-      <Page1 form={props} anomaly={props.anomaly} reality={props.reality} career={props.career} />
-      <Page2 anomaly={props.anomaly} abilityAnswers={props.abilityAnswers} />
-      <Page3 reality={props.reality} relationships={props.relationships} />
-      <Page5 career={props.career} requisitions={props.requisitions} />
-      <Page4 form={props} reality={props.reality} career={props.career} />
+    <div className="print-preview">
+      <div className="print-sheet spread">
+        <Page1 form={props} anomaly={props.anomaly} reality={props.reality} career={props.career} />
+        <Page2 anomaly={props.anomaly} abilityAnswers={props.abilityAnswers} />
+      </div>
+      <div className="print-sheet spread">
+        <Page3 reality={props.reality} relationships={props.relationships} />
+        <RequisitionPage career={props.career} requisitions={props.requisitions} />
+      </div>
+      <div className="print-sheet">
+        <QuestionnairePage form={props} reality={props.reality} />
+      </div>
     </div>
   );
 }

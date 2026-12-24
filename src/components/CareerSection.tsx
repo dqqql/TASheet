@@ -54,13 +54,13 @@ export default function CareerSection({
             </div>
 
             <div className="agency-section bg-white/80 space-y-1">
-              <p className="text-[10px] font-black uppercase text-career">最高原则</p>
+              <p className="text-[10px] font-black uppercase text-career">首要指令</p>
               <p className="text-base font-black text-ink">"{data.primeDirective}"</p>
               <p className="text-xs text-muted">{data.primeDirectiveEffect}</p>
             </div>
 
             <div className="agency-section bg-white/80 space-y-1">
-              <p className="text-[10px] font-black uppercase text-career">授权行为</p>
+              <p className="text-[10px] font-black uppercase text-career">许可行为</p>
               <ol className="list-decimal list-inside text-ink/80 space-y-0.5">
                 {data.authorizedActions.map((a, i) => (
                   <li key={i}>{a}</li>
@@ -89,7 +89,7 @@ export default function CareerSection({
           <div className="flex items-center justify-between">
             <div>
               <p className="agency-kicker">Requisitions</p>
-              <h3 className="agency-title text-base">申领物与福利</h3>
+              <h3 className="agency-title text-base">申购物资与福利</h3>
             </div>
             <button
               onClick={addRow}
@@ -99,7 +99,7 @@ export default function CareerSection({
             </button>
           </div>
           <p className="text-xs text-muted">
-            选择职能后自动填入初始申领物及通用装备。可自行增删修改。
+            选择职能后自动填入初始申购物资及通用装备。可自行增删修改。
           </p>
 
           {requisitions.map((r, i) => (

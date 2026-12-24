@@ -49,7 +49,7 @@ export default function BasicInfo(props: Props) {
         {([
           ['嘉奖', 'commendations'],
           ['申诫', 'reprimands'],
-          ['额外过载', 'extraOverload'],
+          ['额外倦怠', 'extraOverload'],
         ]).map(([label, key]) => (
           <label key={key} className="block">
             <span className="agency-label">{label}</span>

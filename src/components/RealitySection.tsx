@@ -52,7 +52,7 @@ export default function RealitySection({
             </div>
 
             <div className="agency-section bg-white/80 space-y-1">
-              <p className="text-[10px] font-black uppercase text-reality">过载释放 · {data.overloadReleaseName}</p>
+              <p className="text-[10px] font-black uppercase text-reality">倦怠释放 · {data.overloadReleaseName}</p>
               <p className="text-ink/80">{data.overloadReleaseEffect}</p>
             </div>
 
